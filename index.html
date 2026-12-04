@@ -1,0 +1,1325 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2f6fed">
+<meta name="application-name" content="二课作战地图">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="二课地图">
+<meta name="mobile-web-app-capable" content="yes">
+<title>二课作战地图</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="512x512" href="./icons/icon-512.png">
+<style>
+:root{
+  --bg:#f4f5f7;--card:#fff;--ink:#14171c;--muted:#6b7280;--line:#e6e8ec;
+  --brand:#2f6fed;--ok:#12915a;--warn:#c9740f;--bad:#d13a3a;
+  --r:14px;--sh:0 1px 2px rgba(16,24,40,.06),0 4px 14px rgba(16,24,40,.05);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg);color:var(--ink);
+  font:15px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  padding-bottom:calc(74px + env(safe-area-inset-bottom));
+}
+.wrap{max-width:620px;margin:0 auto;padding:0 14px}
+header.top{position:sticky;top:0;z-index:20;background:rgba(244,245,247,.88);
+  backdrop-filter:saturate(180%) blur(12px);-webkit-backdrop-filter:saturate(180%) blur(12px);
+  border-bottom:1px solid var(--line)}
+.top-in{max-width:620px;margin:0 auto;padding:10px 14px;display:flex;align-items:center;gap:9px}
+.top-in h1{font-size:16px;margin:0;font-weight:650;letter-spacing:.2px}
+.sp{flex:1}
+.ghost{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:10px;
+  padding:6px 11px;font-size:13px;font-weight:500;cursor:pointer;font-family:inherit}
+.ghost:active{background:#eef0f4}
+.view{display:none;padding:14px 0 8px}
+.view.on{display:block}
+.sec{font-size:12.5px;color:var(--muted);font-weight:650;margin:20px 0 8px;letter-spacing:.5px}
+.sec:first-child{margin-top:4px}
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:15px}
+
+/* 总览 */
+.hero .lbl{font-size:13px;color:var(--muted);font-weight:500}
+.big{display:flex;align-items:baseline;gap:5px;margin:1px 0 12px}
+.big b{font-size:40px;line-height:1;font-weight:700;letter-spacing:-1.5px;font-variant-numeric:tabular-nums}
+.big span{font-size:15px;color:var(--muted);font-weight:500}
+.bar{height:8px;border-radius:99px;background:#eceef2;overflow:hidden}
+.bar>i{display:block;height:100%;border-radius:99px;transition:width .4s cubic-bezier(.4,0,.2,1)}
+.hint{margin-top:11px;font-size:13.5px;line-height:1.65;color:#3f4652;background:#f7f8fa;border-radius:10px;padding:11px 12px}
+.hint b{color:var(--ink)}
+.cpbtn{width:100%;margin-top:10px;border:1px dashed #bfd0f7;background:#f7faff;color:#2c5ed0;
+  border-radius:10px;padding:10px 12px;font-size:13px;font-weight:600;font-family:inherit;cursor:pointer;line-height:1.4;text-align:center}
+.cpbtn:active{background:#eef4ff}
+
+.dcard{margin-bottom:10px;padding:14px 15px;cursor:pointer;position:relative;overflow:hidden}
+.dcard:active{background:#fbfcfd}
+.dcard .hd{display:flex;align-items:baseline;gap:8px;margin-bottom:10px}
+.dcard .dn{font-weight:700;font-size:16px}
+.dcard .ds{margin-left:auto;font-variant-numeric:tabular-nums;font-size:13px;color:var(--muted)}
+.dcard .ds b{font-size:20px;color:var(--ink);font-weight:700;margin-right:2px}
+.lay{display:flex;align-items:center;gap:8px;margin-top:7px;font-size:12px;color:var(--muted)}
+.lay .t{width:34px;flex:0 0 auto;font-weight:600}
+.lay .bar{flex:1}
+.lay .v{width:70px;text-align:right;font-variant-numeric:tabular-nums;flex:0 0 auto}
+.slack{margin-top:9px;font-size:12.5px;font-weight:600}
+.slack.s{color:var(--ok)}
+.slack.t{color:var(--warn)}
+.slack.d{color:var(--bad)}
+
+/* 条目 */
+.item{padding:12px 14px;margin-bottom:9px}
+.ih{display:flex;align-items:flex-start;gap:8px}
+.in{font-weight:600;font-size:14.5px;line-height:1.45;flex:1}
+.ip{font-variant-numeric:tabular-nums;font-weight:700;font-size:15px;flex:0 0 auto}
+.ip small{font-size:11.5px;color:var(--muted);font-weight:500}
+.ictl{display:flex;align-items:center;gap:8px;margin-top:9px;flex-wrap:wrap}
+.step{display:flex;align-items:center;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:#fff}
+.step button{border:0;background:#fff;width:36px;height:34px;font-size:18px;color:var(--ink);cursor:pointer;font-family:inherit;line-height:1}
+.step button:active{background:#eef0f4}
+.step .n{min-width:56px;text-align:center;font-size:13.5px;font-variant-numeric:tabular-nums;font-weight:600}
+.tgl{border:1px solid var(--line);background:#fff;border-radius:9px;padding:7px 14px;font-size:13.5px;
+  font-weight:600;cursor:pointer;font-family:inherit;color:#3f4652}
+.tgl.on{background:var(--ok);border-color:var(--ok);color:#fff}
+select.sel{border:1px solid var(--line);border-radius:9px;padding:7px 9px;font-size:13.5px;
+  font-family:inherit;background:#fff;color:var(--ink);max-width:100%}
+input.num{border:1px solid var(--line);border-radius:9px;padding:7px 9px;font-size:14px;width:78px;
+  font-family:inherit;text-align:right}
+input.num:focus,select.sel:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px rgba(47,111,237,.12)}
+.warnbox{margin-top:9px;font-size:12.5px;line-height:1.55;background:#fdf3e6;color:#8a4b0e;border-radius:8px;padding:8px 10px;font-weight:600}
+.okbox{margin-top:9px;font-size:12.5px;line-height:1.55;background:#eaf7ef;color:#126c3e;border-radius:8px;padding:8px 10px;font-weight:600}
+details.tip{margin-top:8px;border-top:1px dashed var(--line);padding-top:8px}
+details.tip summary{font-size:12.5px;color:var(--brand);cursor:pointer;list-style:none;font-weight:600}
+details.tip summary::-webkit-details-marker{display:none}
+details.tip summary::after{content:"";display:inline-block;width:0;height:0;
+  border-left:4px solid transparent;border-right:4px solid transparent;
+  border-top:5px solid currentColor;margin-left:6px;vertical-align:middle;transition:transform .2s}
+details.tip[open] summary::after{transform:rotate(180deg)}
+details.tip p{margin:7px 0 0;font-size:12.5px;line-height:1.7;color:#5b6270}
+details.tip .g2{color:#6d3fa3;background:#f7f2fc;border-left:3px solid #9a70c7;border-radius:0 8px 8px 0;padding:9px 10px}
+details.tip .g2 b{color:#5b2c91}
+.needline{margin-top:7px;font-size:12px;line-height:1.6;color:#526070;background:#f6f8fa;border-radius:8px;padding:7px 9px}
+.awards{margin-top:10px;border-top:1px dashed var(--line);padding-top:9px}
+.award{padding:9px 0;border-bottom:1px solid #f0f1f4}
+.award:last-child{border-bottom:0}
+.award .ar{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin-bottom:7px}
+.award .ar select{flex:1;min-width:126px}
+.award .half{display:flex;align-items:center;gap:5px;font-size:12px;color:#4b5563}
+.award .sum{font-size:12px;color:var(--muted);margin-left:auto;font-variant-numeric:tabular-nums}
+.g2section{color:#6d3fa3;background:#f7f2fc;border-left:3px solid #9a70c7;border-radius:0 10px 10px 0;padding:12px 13px;font-size:13px;line-height:1.8}
+.g2section p{margin:0 0 10px}.g2section p:last-child{margin-bottom:0}
+.g2section b{color:#5b2c91}
+
+/* 待办 */
+.todo{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;margin-bottom:8px}
+.todo .t1{font-weight:600;font-size:14.5px}
+.todo .t2{font-size:12.5px;color:var(--muted);margin-top:3px;display:flex;gap:8px;flex-wrap:wrap}
+.due{font-weight:700}
+.due.now{color:var(--warn)}
+.due.late{color:var(--bad)}
+.todo .acts{margin-left:auto;display:flex;gap:6px;flex:0 0 auto}
+.mini{border:1px solid var(--line);background:#fff;border-radius:8px;padding:5px 10px;
+  font-size:12.5px;cursor:pointer;color:#3f4652;font-family:inherit}
+.todo.done{opacity:.45}
+.todo.done .t1{text-decoration:line-through}
+label.fl{display:block;font-size:13px;font-weight:600;color:#3f4652;margin:13px 0 6px}
+label.fl:first-child{margin-top:0}
+input[type=text],input[type=date],textarea{width:100%;border:1px solid var(--line);background:#fff;
+  border-radius:10px;padding:10px 12px;font-size:15px;font-family:inherit;color:var(--ink);outline:none}
+input:focus,textarea:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(47,111,237,.12)}
+textarea{resize:vertical;min-height:54px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.btn{width:100%;border:0;border-radius:11px;padding:13px;font-size:15.5px;font-weight:650;
+  background:var(--brand);color:#fff;cursor:pointer;font-family:inherit;margin-top:16px}
+.btn.sec{background:#fff;color:var(--ink);border:1px solid var(--line);margin-top:9px}
+.btn.danger{background:#fff;color:var(--bad);border:1px solid #f3cccc;margin-top:9px}
+.btn:active{opacity:.86}
+
+/* 明细 */
+.day{font-size:12.5px;color:var(--muted);font-weight:650;margin:15px 0 6px;letter-spacing:.3px}
+.day:first-child{margin-top:2px}
+.log{display:flex;gap:10px;padding:10px 13px;margin-bottom:7px;align-items:flex-start}
+.log .lt{font-size:13.5px;line-height:1.45;flex:1}
+.log .ld{font-size:11.5px;color:var(--muted);margin-top:3px}
+.log .lv{font-weight:700;font-size:14.5px;font-variant-numeric:tabular-nums;flex:0 0 auto}
+.log .lv.m{color:var(--muted)}
+.empty{color:var(--muted);font-size:13.5px;text-align:center;padding:28px 10px;line-height:1.7}
+.thumbs{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
+.thumb{width:54px;height:54px;border-radius:8px;overflow:hidden;border:1px solid var(--line)}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+
+/* tabs */
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(255,255,255,.95);
+  backdrop-filter:saturate(180%) blur(12px);-webkit-backdrop-filter:saturate(180%) blur(12px);
+  border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs button{flex:1;border:0;background:none;padding:8px 0 7px;font-family:inherit;cursor:pointer;
+  color:var(--muted);font-size:10.5px;font-weight:650;display:flex;flex-direction:column;align-items:center;gap:3px}
+nav.tabs .ic{width:20px;height:20px}
+nav.tabs button[aria-current=true]{color:var(--brand)}
+nav.tabs .bdg{position:absolute;transform:translate(13px,-5px);background:var(--bad);color:#fff;
+  font-size:10px;min-width:15px;height:15px;border-radius:8px;line-height:15px;padding:0 4px}
+
+/* 设置 */
+.catrow{display:grid;grid-template-columns:1fr 72px 32px;gap:7px;margin-bottom:7px;align-items:center}
+.catrow input{padding:8px 9px;font-size:14px}
+.kv{display:flex;justify-content:space-between;font-size:13.5px;padding:9px 0;border-bottom:1px solid var(--line)}
+.kv:last-child{border-bottom:0}
+.zoom{position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:99;display:none;align-items:center;justify-content:center;padding:16px}
+.zoom.on{display:flex}
+.zoom img{max-width:100%;max-height:100%;border-radius:6px}
+.toast{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));
+  transform:translateX(-50%) translateY(8px);background:#1c2128;color:#fff;font-size:13.5px;
+  padding:10px 16px;border-radius:10px;opacity:0;pointer-events:none;transition:.22s;z-index:60;
+  max-width:88vw;text-align:center}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.back{display:flex;align-items:center;gap:6px;font-size:13.5px;color:var(--brand);
+  font-weight:600;background:none;border:0;padding:2px 0 10px;cursor:pointer;font-family:inherit}
+.ghost.install{background:var(--brand);border-color:var(--brand);color:#fff}
+.installmask{position:fixed;inset:0;background:rgba(17,24,39,.5);z-index:90;display:none;align-items:flex-end;justify-content:center;padding:16px}
+.installmask.on{display:flex}
+.installbox{background:#fff;width:100%;max-width:430px;border-radius:18px;padding:20px 20px calc(20px + env(safe-area-inset-bottom));box-shadow:0 20px 50px rgba(0,0,0,.22)}
+.installbox h3{margin:0 0 8px;font-size:18px}
+.installbox p{margin:0 0 10px;font-size:14px;line-height:1.7;color:#3f4652}
+.installbox ol{margin:0 0 16px;padding-left:20px;font-size:14px;line-height:1.8;color:#3f4652}
+.installbox .ibtn{width:100%;border:0;border-radius:11px;padding:13px;background:var(--brand);color:#fff;font-size:15px;font-weight:650;font-family:inherit;cursor:pointer}
+.installbox .icancel{width:100%;border:0;background:none;color:var(--muted);font-size:13px;padding:11px 0 0;font-family:inherit;cursor:pointer}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-in">
+    <h1 id="ttl">二课作战地图</h1>
+    <div class="sp"></div>
+    <button class="ghost install" id="btnInstall" hidden>安装</button>
+    <button class="ghost" id="btnHelp">规则</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="view on" id="v-home"></section>
+  <section class="view" id="v-dom"></section>
+  <section class="view" id="v-todo"></section>
+  <section class="view" id="v-log"></section>
+  <section class="view" id="v-set"></section>
+</main>
+
+<nav class="tabs">
+  <button data-go="home" aria-current="true">
+    <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12h4l2 6 4-13 2 7h6"/></svg>总览
+  </button>
+  <button data-go="todo" style="position:relative">
+    <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 5h10M9 12h10M9 19h10M4 5h.01M4 12h.01M4 19h.01"/></svg>待办
+    <span class="bdg" id="bdg" style="display:none">0</span>
+  </button>
+  <button data-go="log">
+    <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>明细
+  </button>
+  <button data-go="set">
+    <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg>设置
+  </button>
+</nav>
+
+<div class="installmask" id="installMask">
+  <div class="installbox">
+    <h3>装到手机桌面</h3>
+    <div id="installBody"></div>
+    <button class="ibtn" id="installGo">现在安装</button>
+    <button class="icancel" id="installClose">以后再说</button>
+  </div>
+</div>
+<div class="zoom" id="zoom"><img id="zoomImg" alt=""></div>
+<input type="file" id="gImg" accept="image/*" hidden>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+'use strict';
+
+/* ================= 规则库 =================
+ * 分值与上限：学校官方《本科生第二课堂成绩评定实施办法（试行）》
+ * 灰色提示：《BUCT 二课经验分享》；紫色提示：《第二课堂攻略》（maple）
+ * k 为内部兼容键，name 为界面展示的官方全称。
+ */
+var DOMS=[
+  {k:'德育',name:'道德与思想素质',baseCap:144,extCap:36,color:'#3b82f6'},
+  {k:'智育',name:'学术与科技创新',baseCap:96,extCap:24,color:'#8b5cf6'},
+  {k:'体育',name:'体育与身心健康',baseCap:80,extCap:20,color:'#12915a'},
+  {k:'美育',name:'美学与人文素养',baseCap:80,extCap:20,color:'#d946a6'},
+  {k:'劳育',name:'劳动与社会实践',baseCap:80,extCap:20,color:'#c9740f'}
+];
+
+var RULES=[
+/* ---------- 德育 基础 ---------- */
+{id:'d1',dom:'德育',tier:'基础',name:'班级民主评议',mode:'grade',max:35,
+ grades:[{l:'一等 35 分',s:35},{l:'二等 25 分',s:25}],
+ tip:'分两个等级，分别 35 / 25。只要不在班里做什么"惊天地泣鬼神"的大事，人人 35，点击就送。'},
+{id:'d2',dom:'德育',tier:'基础',name:'德育活动（宏德讲坛、院周、主题党团日等）',mode:'times',per:10,max:50,
+ tip:'每次 10 分，上限 50。按真实参加次数记录；同一场活动不能拆成多场。宏德讲坛等活动按通知要求报名、签到并留存本人参与凭证。',
+ g2:'若班级评议 35、青年大学习 35、行为准则 40 都拿满，德育活动参加 4 次即可到基础 144；其他项被扣时所需次数会增加。班级自办流程：先咨询导员确认合规范围→确定主题、写文案并报批→申请教室→活动满 45 分钟→留存开场（带时钟和全员）、过程、结束（带时钟和全员）照片→填表交导员审核盖章→盖章表格转 PDF 存档并发给参加同学。'},
+{id:'d3',dom:'德育',tier:'基础',name:'青年大学习（当学期全勤）',mode:'deduct',base:35,perDeduct:3,unit:'次缺勤',
+ tip:'满 35 分，缺勤一次扣 3 分，扣完为止。保存每期真实学习记录。',
+ g2:'第二份攻略补充：可在「青春北京」微信公众号查看青年大学习相关内容。'},
+{id:'d4',dom:'德育',tier:'基础',name:'学生行为准则（无通报批评）',mode:'deduct',base:40,perDeduct:20,unit:'次通报',
+ tip:'满 40。餐饮浪费、非吸烟区吸烟、垃圾分类不合规、大功率电器、实验室违规，被通报批评一次扣 20。不违纪就是 40。'},
+{id:'d5',dom:'德育',tier:'基础',name:'纪律处分扣分（先封顶，再从德育总分扣）',mode:'pick',max:0,
+ levels:[{l:'无处分',s:0},{l:'警告 −80',s:-80},{l:'严重警告 −100',s:-100},{l:'记过 −120',s:-120},{l:'留校察看 −144',s:-144}],
+ tip:'官方第十条：按处分种类扣德育分。本工具先分别计算基础、拓展封顶分，再从德育总分中扣除，最低为 0。'},
+/* ---------- 德育 拓展 ---------- */
+{id:'d6',dom:'德育',tier:'拓展',name:'德育类荣誉（先进榜样、宣讲团等）',mode:'grade',max:30,
+ grades:[{l:'国家级 30',s:30},{l:'省部级 24',s:24},{l:'地市级 20',s:20},{l:'校级 16',s:16},{l:'院级 5',s:5}],
+ tip:'集体获奖按半数计，同一类只按最高级别计，上限 30。想拿高分较硬核；普通同学可争取优秀团员、优秀班干部，或让班委多组织活动评上优秀班级（大家都有分）。'},
+{id:'d7',dom:'德育',tier:'拓展',name:'学生干部任职（组织/社团/班级）',mode:'grade',max:20,
+ grades:[{l:'优秀 20',s:20},{l:'称职 10',s:10}],
+ tip:'选上班委、学生会干事或社团干事就有 20 分（优秀）/10 分（称职），各项不累加。非团员只能选学委和心理委员。选举演讲时提"能带同学组织活动多刷二课"，成功率会高很多；大一分流后会重新选，还有机会。'},
+{id:'d8',dom:'德育',tier:'拓展',name:'好人好事（献血、拾金不昧、见义勇为等）',mode:'fixed',max:20,
+ tip:'学校定期有义务献血，符合认定条件可计 20 分。也可关注真实公益、捐书捐物活动，先确认是否纳入此项。',
+ g2:'第二份攻略补充：微信「一块走」小程序不定时有官方公益赛，完赛奖证可作为申报线索；能否认定为好人好事，以辅导员审核为准。'},
+{id:'d9',dom:'德育',tier:'拓展',name:'发表德育类文章或作品',mode:'fixed',max:10,
+ tip:'公开刊物、校级及以上媒体平台计 10 分。注意拓展上限 36，这 10 分不是必需。',
+ g2:'第二份攻略提到「多彩大学生」等投稿平台。平台是否属于认可媒体、是否需要费用、能否认定都要先问辅导员，不要先付费再申报。'},
+
+/* ---------- 智育 基础 ---------- */
+{id:'z1',dom:'智育',tier:'基础',name:'学科竞赛完赛 / 大创结题 / 创业实训',mode:'fixed',max:25,
+ tip:'按官方第十六条及认定要求保存真实参赛、结题或实训证明。比赛是否归入本项，以审核为准。',
+ g2:'第二份攻略补充：任意竞赛不一定非要大创或萌芽杯，可留意蓝桥杯、码蹄杯、天梯赛、新生程序设计竞赛、程序设计校赛、智能小车等；先确认活动类别再报名。'},
+{id:'z2',dom:'智育',tier:'基础',name:'学术科技 / 创新创业类活动',mode:'times',per:15,max:30,
+ tip:'每次 15 分，上限 30。同一经历能否同时计入竞赛完赛和学术活动，不能自行重复计算，需由辅导员认定。',
+ g2:'第二份攻略给出的单项完成量是 2 次学术活动满 30；但基础层只需合计 96 分，可与竞赛、讲座、自主学习自由搭配，不必每项都刷满。'},
+{id:'z3',dom:'智育',tier:'基础',name:'学术科技类讲座 / 报告',mode:'times',per:6,max:24,
+ tip:'每次 6 分，上限 24。按通知完成报名、签到、全程参与和心得等要求，保存本人与讲座标题同框照片或名单截图。',
+ g2:'第二份攻略补充：活动渠道包括学院/学生会/社团公众号与班群通知、企业微信教务处平台的创新学分报名界面、合规的班级自办活动。平台报名后无故缺勤累计 3 次，本学期将永久取消报名资格（这是攻略所述平台规则，官方办法未写，需以平台最新提示为准）。'},
+{id:'z4',dom:'智育',tier:'基础',name:'自主学习（无无故缺勤）',mode:'deduct',base:30,perDeduct:5,unit:'学时缺勤',
+ tip:'满分 30，无故不参加教育教学活动每达 1 学时扣 5 分，扣完为止。',
+ g2:'第二份攻略明确本育基础上限为 96，而四项之和为 109，因此可自由搭配、最多有 13 分超出后不计；这不是“已经可以少拿 13 分”，具体仍需按其他项实际得分计算。'},
+/* ---------- 智育 拓展 ---------- */
+{id:'z5',dom:'智育',tier:'拓展',name:'学科竞赛获奖（按官方分值表逐项添加）',mode:'awards',max:20,special:24,
+ cols:['国家级','省级','市级','校级','院级'],
+ rows:[{l:'一等奖（1～3名）',v:[15,12,9,7,5]},{l:'二等奖（4～6名）',v:[12,9,7,5,3]},{l:'三等奖（7～9名）',v:[9,7,5,3,2]},{l:'优秀奖',v:[7,5,3,2,1]}],
+ tip:'官方第二十条：同一作品只按最高获奖分值计算，不同作品可逐项添加；集体获奖按半数计分，普通获奖本项上限 20。设特等奖时参照相应级别一等奖。挑战杯、中国国际“互联网+”等重大赛事获全国性重大奖项，经教务处认定，本节评定直接记满分 24。',
+ g2:'第二份攻略补充：可关注蓝桥杯、码蹄杯、天梯赛、新生程序设计竞赛、程序设计校赛、智能小车等比赛，但获奖等级和级别必须以证书及认定结果为准。'},
+{id:'z6',dom:'智育',tier:'拓展',name:'学术论文 / 专利（教务处认定）',mode:'fixed',max:20,
+ tip:'官方第二十一条：当学期取得教务处认定的学术论文、专利等相关学术成果，计 20 分。'},
+
+/* ---------- 体育 基础 ---------- */
+{id:'t1',dom:'体育',tier:'基础',name:'体育类竞赛（参赛 / 观赛）',mode:'times',max:20,
+ variants:[{l:'运动员或组织者',per:10},{l:'观众',per:2}],
+ tip:'运动员/组织者每次 10 分，观众每次 2 分，上限 20。可关注羽毛球、乒乓球、趣味赛和校运会，按实际身份与参加次数记录。',
+ g2:'第二份攻略给出的组合：2 次体育活动 + 1 次运动员/组织者竞赛，或 2 次体育活动 + 5 次观众，可达到基础 80；前提是体育/心理活动 20、跑步打卡 30、体测 20 都拿满。'},
+{id:'t2',dom:'体育',tier:'基础',name:'体育或心理健康类活动',mode:'times',per:10,max:20,
+ tip:'每次 10 分，上限 20。心理班会、体育打卡周、趣味活动等是否归入本项，按通知和审核结果记录；观众不要误填为组织者。',
+ g2:'第二份攻略给出的单项完成量是 2 次体育活动满 20。与体育竞赛组合能否到 80，取决于跑步打卡 30 和体测 20 是否已拿到。'},
+{id:'t3',dom:'体育',tier:'基础',name:'"奔跑在北化"跑步打卡',mode:'fixed',max:30,
+ tip:'完成学期打卡计划计 30 分。按学校要求真实完成并保存平台记录，不使用代跑或伪造记录。'},
+{id:'t4',dom:'体育',tier:'基础',name:'国家学生体质健康测试',mode:'fixed',max:20,
+ tip:'合格及免测 20 分，不合格 0 分。反正都要体测，及格即可。毕业要求通常 50 分以上。'},
+/* ---------- 体育 拓展 ---------- */
+{id:'t5',dom:'体育',tier:'拓展',name:'体育竞赛获奖（按官方分值表逐项添加）',mode:'awards',max:20,
+ cols:['国际级','国家级','省级','市级','校级','院级'],
+ rows:[{l:'一等奖（1～3名）',v:[20,16,12,10,8,6]},{l:'二等奖（4～6名）',v:[18,14,10,8,6,4]},{l:'三等奖（7～9名）',v:[16,12,8,6,4,2]},{l:'优秀奖',v:[14,10,6,4,2,1]}],
+ tip:'官方第二十七条：按赛事级别及获奖情况计分，集体获奖按半数计分，本项上限 20。不同奖项可逐项添加，但同一获奖经历不要重复记录。'},
+{id:'t6',dom:'体育',tier:'拓展',name:'全民健身（班级民主认定）',mode:'grade',max:15,
+ grades:[{l:'一等 15',s:15},{l:'二等 10',s:10}],
+ tip:'班级民主评议，人人 15，点击就送。'},
+{id:'t7',dom:'体育',tier:'拓展',name:'发表体育、心理类文章',mode:'fixed',max:10,
+ tip:'公开刊物或校级及以上平台，计 10 分。操作方法同德育类文章。'},
+
+/* ---------- 美育 基础 ---------- */
+{id:'m1',dom:'美育',tier:'基础',name:'美育类活动（演出 / 展览 / 比赛）',mode:'times',max:30,
+ variants:[{l:'演员、作者、参赛者',per:10},{l:'观众等参与者',per:5}],
+ tip:'演员/展览作者/参赛者每次 10 分，观众等参与者每次 5 分，上限 30。配音、音乐会、晚会、演讲、摄影、美术展览等须按通知类别和实际身份记录。',
+ g2:'第二份攻略给出的组合：参与者身份活动 6 次（30）+ 美育讲座 2 次（20）+ 慕课 6 学时（30）= 基础 80。若活动是作者/演员身份或其他项未拿满，所需次数会变化。'},
+{id:'m2',dom:'美育',tier:'基础',name:'美育类讲座 / 报告',mode:'times',per:10,max:30,
+ tip:'每次 10 分，上限 30。按通知真实参加并保存名单或本人与讲座标题同框照片。',
+ g2:'第二份攻略补充：可报名「人文素质高端大讲堂」选修课，每节课可按一场讲座记录（仍以认定为准）。在活动 6 次、慕课 6 学时均满的前提下，讲座只需 2 次即可到基础 80，不是任何情况下都只需 2 次。'},
+{id:'m3',dom:'美育',tier:'基础',name:'慕课艺术类课程（音乐/美术/书法/舞蹈/戏剧）',mode:'hours',per:5,max:30,unit:'学时',
+ tip:'每学时 5 分，上限 30，需要 6 学时。完成课程要求后保存平台学习时长认证截图。',
+ g2:'第二份攻略补充：可在「中国大学 MOOC」学习 6 课时美育类课程，1 课时按 45 分钟理解；填报时仍以平台认证和学校认定口径为准。'},
+/* ---------- 美育 拓展 ---------- */
+{id:'m4',dom:'美育',tier:'拓展',name:'美育类竞赛获奖（按官方分值表逐项添加）',mode:'awards',max:20,
+ cols:['国际/国家级','省部级','市级','校级','院级'],
+ rows:[{l:'一等奖（1～3名）',v:[20,18,16,13,10]},{l:'二等奖（4～6名）',v:[18,16,13,10,8]},{l:'三等奖（7～10名）',v:[16,13,10,8,5]},{l:'优秀奖',v:[13,10,8,5,3]}],
+ tip:'官方第三十四条：按赛事级别及获奖情况计分，集体获奖按半数计分，本项上限 20；设特等奖时参照相应级别一等奖。不同获奖可逐项添加，不要重复记录同一奖项。'},
+{id:'m5',dom:'美育',tier:'拓展',name:'个人艺术展览 / 个人公演',mode:'fixed',max:20,
+ tip:'经相关部门认定计 20 分。至今没听说谁办过，不用考虑。'},
+{id:'m6',dom:'美育',tier:'拓展',name:'美育类场馆 / 基地参观',mode:'times',per:4,max:20,
+ max9:5,
+ tip:'每次 4 分，上限 20，本项最多 5 次。参观美育类场馆或基地时保存本人与场馆/展览标识同框照片，普通旅游景点不能自行等同于美育场馆。',
+ g2:'第二份攻略补充：图书馆、大学生活动中心会不定期有展览，校内就有机会凑满 5 次；单靠这一项可达到拓展 20，无需为了拓展分强行参赛。'},
+{id:'m7',dom:'美育',tier:'拓展',name:'发表美育类文章或作品',mode:'fixed',max:10,
+ tip:'公开刊物或校级及以上平台计 10 分，操作同德育类文章。没投中也没事，场馆那项就能凑满。'},
+
+/* ---------- 劳育 基础 ---------- */
+{id:'l1',dom:'劳育',tier:'基础',name:'劳动实践时长（每学期 ≥10 小时）',mode:'threshold',need:10,max:20,unit:'小时',
+ tip:'每学期劳动时长达到 10 小时计 20 分，低于 10 小时不计分——不是按比例，是直接归零，必须保底。获取途径：①班群推送（实验室整理、物资搬运、园地种地），名额少时长少，要抢；②宏德单车，机电学院每月二十几号推送招募下月志愿者，摆共享单车，比较累但稳定，还带劳育讲座；③学生会活动，劳育时长不用愁；④社团（如雷锋社团）组织活动时长多；⑤北化植物公众号不定期推清理杂草，缺时长可试；⑥选含劳育时长的课程（如园林植物），每次课都有时长，性价比极高。'},
+{id:'l2',dom:'劳育',tier:'基础',name:'志愿服务时长（每学期 ≥10 小时）',mode:'threshold',need:10,max:20,unit:'小时',
+ tip:'同样满 10 小时计 20，低于 10 小时不计分。比劳育时长好拿：①班群每周都有，周末稳定刷新；②社团、学生会、志愿服务总队时长很多；③"我的北化我代言"寒假回母校宣讲，一次 4 小时，还有社会实践认证；④志愿汇报名校外活动，一次往往四五个小时，寒暑假在家也能刷（乡镇地区可能少，需提前留意）。注意别把志愿时长和劳育时长混淆。'},
+{id:'l3',dom:'劳育',tier:'基础',name:'寒暑假社会实践 + 实践报告',mode:'fixed',max:15,
+ tip:'完成当学期社会实践任务并撰写报告，计 15 分。需真实完成实践，提前确认实践单位、证明和报告要求。',
+ g2:'第二份攻略补充：寒假可关注「我的北化我代言」，暑假有不同实践团，可主动问辅导员获取报名渠道。'},
+{id:'l4',dom:'劳育',tier:'基础',name:'劳动实践类讲座 / 报告',mode:'times',per:5,max:15,
+ tip:'每次 5 分，上限 15。关注后勤物业、场馆预约和劳动楷模讲座，按报名及现场要求参加并保存真实凭证。',
+ g2:'第二份攻略给出的组合：劳动时长 20、志愿时长 20、社会实践 15、宿舍卫生 20 全拿到时，劳育讲座只参加 1 次即可到基础 80；其他任何一项未满，都要增加讲座次数或补其他项。'},
+{id:'l5',dom:'劳育',tier:'基础',name:'宿舍卫生评比',mode:'grade',max:20,
+ grades:[{l:'优（90+）20',s:20},{l:'良（80-90）16',s:16},{l:'中（70-80）12',s:12},{l:'合格（60-70）10',s:10},{l:'不合格（60以下）0',s:0}],
+ tip:'五级评定：优 20 / 良 16 / 中 12 / 合格 10 / 不合格 0。人人 20 拿满，点击就送。'},
+/* ---------- 劳育 拓展 ---------- */
+{id:'l6',dom:'劳育',tier:'拓展',name:'志愿服务 / 劳动实践获评荣誉',mode:'grade',max:10,
+ grades:[{l:'国家级 10',s:10},{l:'省部级 8',s:8},{l:'地市级 6',s:6},{l:'校级 4',s:4},{l:'院级 2',s:2}],
+ tip:'只按最高项加分，上限 10。比较难，合规情况下没有捷径。'},
+{id:'l7',dom:'劳育',tier:'拓展',name:'社会实践获评荣誉',mode:'grade',max:10,
+ grades:[{l:'国家级 10',s:10},{l:'省部级 8',s:8},{l:'地市级 6',s:6},{l:'校级 4',s:4},{l:'院级 2',s:2}],
+ tip:'集体获奖团队每人计相应分数，只按最高项，上限 10。同上一项，得奖才有分。'},
+{id:'l8',dom:'劳育',tier:'拓展',name:'宿舍获评"十佳宿舍""温馨之家"等',mode:'grade',max:5,
+ grades:[{l:'市级及以上 5',s:5},{l:'校级 3',s:3},{l:'院级 2',s:2}],
+ tip:'只按最高项，上限 5。院级比较好评，校级和市级难度蛮高但加分也少。院级十佳宿舍每人只加 2 分，相当于去看了次体育比赛，没必要特意准备。'},
+{id:'l9',dom:'劳育',tier:'拓展',name:'志愿服务时长超出 10 小时部分',mode:'hours',per:0.5,max:5,unit:'小时',
+ tip:'超过 10 小时的部分每小时 0.5 分，上限 5，即总时长达到 20 小时可拿满本项。这里填“超出 10 小时的部分”，不是总时长。',
+ g2:'第二份攻略建议的拓展满分组合之一：志愿总时长 20h（5）+ 劳育总时长 20h（5）+ 发表文章（10）= 20。若文章未认定，则需从荣誉等其他项补。'},
+{id:'l10',dom:'劳育',tier:'拓展',name:'劳动实践时长超出 10 小时部分',mode:'hours',per:0.5,max:5,unit:'小时',
+ tip:'超过 10 小时的部分每小时 0.5 分，上限 5，即总时长达到 20 小时可拿满本项。这里同样只填超出部分。',
+ g2:'第二份攻略将本项与志愿超额时长、发表文章组合为拓展 20；是否值得投入，要按自己的文章和荣誉情况决定。'},
+{id:'l11',dom:'劳育',tier:'拓展',name:'发表劳动实践类文章或作品',mode:'fixed',max:10,
+ tip:'公开刊物或校级及以上平台计 10 分，先确认平台与作品类别是否符合认定要求。',
+ g2:'第二份攻略把本项作为劳育拓展凑满 20 的组合之一，与志愿 20h、劳育 20h 搭配；文章未发表时不能预先当作已拿分。'}
+];
+
+/* ================= 存储（localStorage 为主，图片走 IndexedDB） ================= */
+var LS='erke_map_v1';
+function loadState(){
+  try{var s=localStorage.getItem(LS);return s?JSON.parse(s):null;}catch(e){return null;}
+}
+function saveState(s){
+  try{localStorage.setItem(LS,JSON.stringify(s));}catch(e){}
+}
+/* 图片库：压缩后存 localStorage，单张约 30-50KB */
+var IMG_PREFIX='erke_img_';
+function imgSave(id,dataURL){
+  try{localStorage.setItem(IMG_PREFIX+id,dataURL);return true;}catch(e){return false;}
+}
+function imgLoad(id){
+  try{return localStorage.getItem(IMG_PREFIX+id);}catch(e){return null;}
+}
+function imgDel(id){
+  try{localStorage.removeItem(IMG_PREFIX+id);}catch(e){}
+}
+function imgBytes(){
+  var t=0;
+  try{
+    for(var i=0;i<localStorage.length;i++){
+      var k=localStorage.key(i);
+      if(k&&k.indexOf(IMG_PREFIX)===0)t+=(localStorage.getItem(k)||'').length;
+    }
+  }catch(e){}
+  return t;
+}
+function compressImg(file,cb){
+  var fr=new FileReader();
+  fr.onload=function(){
+    var im=new Image();
+    im.onload=function(){
+      var max=720,w=im.width,h=im.height;
+      if(w>=h&&w>max){h=Math.round(h*max/w);w=max;}
+      else if(h>w&&h>max){w=Math.round(w*max/h);h=max;}
+      var c=document.createElement('canvas');
+      c.width=w;c.height=h;
+      var ctx=c.getContext('2d');
+      ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);
+      ctx.drawImage(im,0,0,w,h);
+      try{cb(c.toDataURL('image/jpeg',0.6));}catch(e){cb(null);}
+    };
+    im.onerror=function(){cb(null);};
+    im.src=fr.result;
+  };
+  fr.onerror=function(){cb(null);};
+  fr.readAsDataURL(file);
+}
+
+var state={prog:{},todos:[],logs:[],target:600};
+
+/* ================= 工具 ================= */
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
+function pad(n){return n<10?'0'+n:''+n;}
+function todayStr(){var d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
+function nowStr(){var d=new Date();return todayStr()+' '+pad(d.getHours())+':'+pad(d.getMinutes());}
+function num(v){var n=parseFloat(v);return isFinite(n)?n:0;}
+function fmt(n){n=Math.round(n*100)/100;return n%1===0?String(n):n.toFixed(1);}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(m){
+  return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m];});}
+function ruleById(id){for(var i=0;i<RULES.length;i++)if(RULES[i].id===id)return RULES[i];return null;}
+function domByName(k){for(var i=0;i<DOMS.length;i++)if(DOMS[i].k===k||DOMS[i].name===k)return DOMS[i];return null;}
+function domLabel(k){var d=domByName(k);return d?d.name:(k||'');}
+function p(id){if(!state.prog[id])state.prog[id]={};return state.prog[id];}
+
+/* 单条得分 */
+function scoreOf(r){
+  var s=p(r.id);
+  if(r.mode==='grade')return (s.g==null||s.g<0)?0:r.grades[s.g].s;
+  if(r.mode==='pick')return (s.g==null||s.g<0)?0:r.levels[s.g].s;
+  if(r.mode==='fixed')return s.done?r.max:0;
+  if(r.mode==='times'){
+    var per=r.per||0;
+    if(r.variants){var vi=s.v||0;per=r.variants[vi]?r.variants[vi].per:0;}
+    return Math.min((s.n||0)*per,r.max);
+  }
+  if(r.mode==='hours')return Math.min((s.h||0)*(r.per||0),r.max);
+  if(r.mode==='threshold')return (s.h||0)>=r.need?r.max:0;
+  if(r.mode==='deduct')return Math.max(0,(r.base||0)-(s.k||0)*(r.perDeduct||0));
+  if(r.mode==='awards'){
+    if(r.special&&s.major)return r.special;
+    var sum=num(s.legacy);
+    (s.awards||[]).forEach(function(a){
+      var row=r.rows[a.r],ci=a.c;
+      if(!row||ci==null||row.v[ci]==null)return;
+      sum+=row.v[ci]*Math.max(0,num(a.n))*(a.half?0.5:1);
+    });
+    return Math.min(sum,r.max);
+  }
+  return 0;
+}
+/* 该条理论最大值 */
+function maxOf(r){
+  if(r.mode==='deduct')return r.base||0;
+  if(r.mode==='pick')return Math.max.apply(null,r.levels.map(function(x){return Math.max(0,x.s);}).concat([0]));
+  if(r.mode==='awards')return (r.special&&p(r.id).major)?r.special:(r.max||0);
+  return r.max||0;
+}
+/* 汇总 */
+function compute(){
+  var out={},total=0,baseAll=0,extAll=0;
+  DOMS.forEach(function(d){
+    var baseRaw=0,extRaw=0,penalty=0;
+    RULES.forEach(function(r){
+      if(r.dom!==d.k)return;
+      var v=scoreOf(r);
+      /* 纪律处分不参与基础项求和：官方口径是先封顶，再扣该育总分。 */
+      if(r.mode==='pick'){penalty+=v;return;}
+      if(r.tier==='基础')baseRaw+=v; else extRaw+=v;
+    });
+    var baseIn=Math.min(Math.max(baseRaw,0),d.baseCap);
+    var extIn=Math.min(Math.max(extRaw,0),d.extCap);
+    var slack=baseRaw-d.baseCap;
+    var score=Math.max(0,baseIn+extIn+penalty);
+    out[d.k]={baseRaw:baseRaw,baseIn:baseIn,extRaw:extRaw,extIn:extIn,slack:slack,
+      penalty:penalty,score:score,full:d.baseCap+d.extCap};
+    total+=score;baseAll+=baseIn;extAll+=extIn;
+  });
+  return {doms:out,total:total,baseAll:baseAll,extAll:extAll};
+}
+
+/* ================= 渲染：总览 ================= */
+function renderHome(){
+  var c=compute();
+  var left=state.target-c.total;
+  var h='';
+  h+='<div class="card hero">';
+  h+='<div class="lbl">当前预估总分</div>';
+  h+='<div class="big"><b>'+fmt(c.total)+'</b><span>/ '+state.target+' 分</span></div>';
+  h+='<div class="bar"><i style="width:'+Math.min(100,c.total/state.target*100)+'%;background:var(--brand)"></i></div>';
+  h+='<div class="hint">'+advice(c,left)+'</div>';
+  h+='<button class="cpbtn" id="btnCopyHome">复制进度给助手（判断新通知时用）</button>';
+  h+='</div>';
+  h+='<h2 class="sec">五育进度（点开可逐项操作）</h2>';
+  DOMS.forEach(function(d){
+    var x=c.doms[d.k];
+    var sl;
+    if(x.slack>0)sl='<div class="slack s">基础项超出上限 '+fmt(x.slack)+' 分，超出部分不计；可减少仍超出的项目</div>';
+    else if(x.slack===0)sl='<div class="slack s">基础项刚好顶到上限，一项都不能少</div>';
+    else sl='<div class="slack t">基础还有 '+fmt(-x.slack)+' 分没拿（上限 '+d.baseCap+'）</div>';
+    h+='<div class="card dcard" data-dom="'+d.k+'">';
+    h+='<div class="hd"><span class="dn" style="color:'+d.color+'">'+d.name+'</span>';
+    h+='<span class="ds"><b>'+fmt(x.score)+'</b>/ '+x.full+'</span></div>';
+    h+='<div class="lay"><span class="t">基础</span><div class="bar"><i style="width:'+
+      Math.min(100,x.baseIn/d.baseCap*100)+'%;background:'+d.color+'"></i></div>'+
+      '<span class="v">'+fmt(x.baseIn)+' / '+d.baseCap+'</span></div>';
+    h+='<div class="lay"><span class="t">拓展</span><div class="bar"><i style="width:'+
+      Math.min(100,x.extIn/d.extCap*100)+'%;background:'+d.color+';opacity:.55"></i></div>'+
+      '<span class="v">'+fmt(x.extIn)+' / '+d.extCap+'</span></div>';
+    h+=sl;
+    h+='</div>';
+  });
+  h+='<div style="font-size:12px;color:var(--muted);line-height:1.7;padding:6px 2px 4px">';
+  h+='分值与上限依据学校官方《本科生第二课堂成绩评定实施办法（试行）》。灰色为《BUCT 二课经验分享》，<span style="color:#6d3fa3">紫色为《第二课堂攻略》（maple）的经验补充</span>；认定以辅导员审核为准。</div>';
+  document.getElementById('v-home').innerHTML=h;
+  document.querySelectorAll('.dcard').forEach(function(el){
+    el.onclick=function(){openDom(el.getAttribute('data-dom'));};
+  });
+  var cp=document.getElementById('btnCopyHome');
+  if(cp)cp.onclick=function(){copyProgress();};
+}
+
+/* ---------- 把当前进度复制成一段可粘贴文本 ---------- */
+function buildProgressText(){
+  var c=compute(), L=[];
+  L.push('【二课进度】总分 '+fmt(c.total)+' / '+state.target);
+  DOMS.forEach(function(d){
+    var x=c.doms[d.k], rows=[];
+    RULES.forEach(function(r){
+      if(r.dom!==d.k)return;
+      var sc=scoreOf(r), s=p(r.id), ex='', touched=false;
+      if(r.mode==='times'){ if((s.n||0)>0){ex='，'+(s.n||0)+' 次';touched=true;} }
+      else if(r.mode==='hours'){ if((s.h||0)>0){ex='，'+(s.h||0)+' 小时';touched=true;} }
+      else if(r.mode==='threshold'){ if((s.h||0)>0){ex='，'+(s.h||0)+' 小时';touched=true;} }
+      else if(r.mode==='deduct'){ if((s.k||0)>0){ex='，缺勤 '+(s.k||0)+' 次';touched=true;} }
+      else if(r.mode==='awards'){ if(s.awards&&s.awards.length){ex='，'+s.awards.length+' 项获奖';touched=true;} }
+      else if(r.mode==='pick'){ if((s.g||0)>0)touched=true; }
+      else if(r.mode==='fixed'){ if(s.done)touched=true; }
+      if(sc<=0&&!touched)return;
+      var note='';
+      if(r.mode==='threshold'&&sc<=0)note='（未达门槛，计 0）';
+      rows.push('  · '+r.name+'：'+fmt(sc)+' / '+fmt(maxOf(r))+ex+note);
+    });
+    L.push(d.name+'（'+d.k+'）'+fmt(x.score)+' / '+x.full+
+      '［基础 '+fmt(x.baseIn)+'/'+d.baseCap+'，拓展 '+fmt(x.extIn)+'/'+d.extCap+'］');
+    if(rows.length)L=L.concat(rows);
+    else L.push('  · 尚无记录');
+  });
+  L.push('（数据来自二课作战地图，'+todayStr()+'）');
+  return L.join('\n');
+}
+function copyProgress(){
+  var t=buildProgressText();
+  copyText(t).then(function(ok){
+    if(ok)toast('已复制，粘进对话就行');
+    else showCopyBox(t);
+  });
+}
+function copyText(t){
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    return navigator.clipboard.writeText(t).then(function(){return true;}).catch(function(){return legacyCopy(t);});
+  }
+  return Promise.resolve(legacyCopy(t));
+}
+function legacyCopy(t){
+  try{
+    var ta=document.createElement('textarea');
+    ta.value=t;ta.setAttribute('readonly','');
+    ta.style.cssText='position:fixed;left:-9999px;top:0;opacity:0';
+    document.body.appendChild(ta);ta.select();ta.setSelectionRange(0,t.length);
+    var ok=document.execCommand('copy');
+    document.body.removeChild(ta);
+    return ok;
+  }catch(e){return false;}
+}
+function showCopyBox(t){
+  var m=document.createElement('div');
+  m.style.cssText='position:fixed;inset:0;z-index:120;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px';
+  m.innerHTML='<div style="background:#fff;border-radius:14px;padding:14px;width:100%;max-width:420px">'+
+    '<div style="font-weight:650;font-size:14.5px;margin-bottom:8px">长按全选复制这段</div>'+
+    '<textarea style="width:100%;height:210px;font-size:12px;line-height:1.6;border:1px solid #e6e8ec;border-radius:9px;padding:9px"></textarea>'+
+    '<button style="width:100%;margin-top:10px;border:0;border-radius:10px;padding:11px;background:#2f6fed;color:#fff;font-size:14.5px;font-weight:600">关闭</button></div>';
+  var ta=m.querySelector('textarea');
+  ta.value=t;
+  m.querySelector('button').onclick=function(){document.body.removeChild(m);};
+  m.onclick=function(e){if(e.target===m)document.body.removeChild(m);};
+  document.body.appendChild(m);
+  ta.focus();ta.select();
+}
+
+function advice(c,left){
+  var must=[],risk=[],slackTotal=0;
+  DOMS.forEach(function(d){
+    var x=c.doms[d.k];
+    if(x.slack<0)must.push(d.name+'差'+fmt(-x.slack));
+    if(x.slack>0)slackTotal+=x.slack;
+  });
+  // 门槛型风险
+  RULES.forEach(function(r){
+    if(r.mode==='threshold'){
+      var s=p(r.id);
+      if((s.h||0)<r.need)risk.push(r.name.replace(/（.*?）/g,''));
+    }
+  });
+  var t='';
+  if(c.total===0){
+    t='还没有开始记录。建议先到每一项里把已经确定拿到的分点一遍（班级评议、行为准则、宿舍卫生、体测这类"点击就送"的），先把底分垫起来。';
+    return t;
+  }
+  if(!state.logs.length){
+    t='<b>这 '+fmt(c.total)+' 分是"不违纪、不缺勤就默认给你"的基础分</b>（青年大学习、行为准则、自主学习），不用做任何事。你还没有记录任何活动，所以剩下全是空的。';
+    return t;
+  }
+  if(risk.length){
+    t+='<b>有 '+risk.length+' 项时长没够，现在是 0 分：</b>'+risk.join('、')+
+      '。这类是"低于要求直接不计分"，不是按比例给，优先补。';
+  }else if(must.length){
+    t+='<b>'+must.join('、')+'</b>，基础项加起来还没到上限，这几育没有余量，得补。';
+  }else if(left>0){
+    t+='还差 <b>'+fmt(left)+' 分</b>。基础项一共留了 <b>'+fmt(slackTotal)+
+      ' 分</b>的余量，所以不必每项都做满——挑最省力的做，难度高的那项可以放。';
+  }else{
+    t+='<b>已经到目标线了。</b>接下来优先补各育还没满的拓展项，别在已封顶的项目上花时间。';
+  }
+  return t;
+}
+
+/* ================= 渲染：某育详情 ================= */
+var curDom=null;
+function openDom(k){
+  curDom=k;
+  var d=domByName(k),c=compute(),x=c.doms[k];
+  var h='';
+  h+='<button class="back" id="btnBack">‹ 返回总览</button>';
+  h+='<div class="card hero" style="margin-bottom:4px">';
+  h+='<div class="lbl">'+d.name+'（基础上限 '+d.baseCap+'，拓展上限 '+d.extCap+'）</div>';
+  h+='<div class="big"><b>'+fmt(x.score)+'</b><span>/ '+x.full+' 分</span></div>';
+  h+='<div class="lay"><span class="t">基础</span><div class="bar"><i style="width:'+
+    Math.min(100,x.baseIn/d.baseCap*100)+'%;background:'+d.color+'"></i></div>'+
+    '<span class="v">'+fmt(x.baseIn)+' / '+d.baseCap+'</span></div>';
+  h+='<div class="lay"><span class="t">拓展</span><div class="bar"><i style="width:'+
+    Math.min(100,x.extIn/d.extCap*100)+'%;background:'+d.color+';opacity:.55"></i></div>'+
+    '<span class="v">'+fmt(x.extIn)+' / '+d.extCap+'</span></div>';
+  if(x.penalty<0)h+='<div class="warnbox">基础、拓展先分别封顶，再按处分扣 '+fmt(-x.penalty)+' 分；当前总分最低按 0 计。</div>';
+  h+='<div class="hint" style="margin-top:11px">'+domHint(d,x)+'</div>';
+  h+='</div>';
+
+  ['基础','拓展'].forEach(function(tier){
+    h+='<h2 class="sec">'+tier+'评定</h2>';
+    RULES.forEach(function(r){
+      if(r.dom!==k||r.tier!==tier)return;
+      h+=itemHtml(r);
+    });
+  });
+  var v=document.getElementById('v-dom');
+  v.innerHTML=h;
+  document.getElementById('btnBack').onclick=function(){showView('home');};
+  bindItems(v);
+  showView('dom');
+}
+
+function domHint(d,x){
+  if(d.k==='智育'){
+    if(x.slack>0)return '官方上限为 '+d.baseCap+'，四项满分之和为 109。当前有 <b>'+fmt(x.slack)+' 分</b>超出后不计，可减少仍超出的项目。';
+    return '学术与科技创新基础上限为 '+d.baseCap+'（四项满分之和 109）。当前 '+fmt(x.baseRaw)+' 分，还需 <b>'+fmt(-x.slack)+' 分</b>到上限；可与竞赛、活动、讲座自由搭配。';
+  }
+  if(x.slack>0)return '基础项之和 '+fmt(x.baseRaw)+' 分，上限 '+d.baseCap+'，当前有 <b>'+fmt(x.slack)+' 分</b>超出后不计——可减少仍超出的项目，而不是机械放弃固定一项。';
+  if(x.slack<0)return '基础项目前 '+fmt(x.baseRaw)+' 分，上限 '+d.baseCap+'，还有 <b>'+fmt(-x.slack)+' 分空间</b>可以补。';
+  return '基础项刚好顶到上限，一项都不能少。';
+}
+
+/* “几次就够”必须建立在其他项当前得分上，不能写成无条件结论。 */
+function completionGuide(r){
+  if(r.mode!=='times'&&r.mode!=='hours')return '';
+  var d=domByName(r.dom),cap=r.tier==='基础'?d.baseCap:d.extCap,other=0;
+  RULES.forEach(function(q){
+    if(q.id===r.id||q.dom!==r.dom||q.tier!==r.tier||q.mode==='pick')return;
+    other+=scoreOf(q);
+  });
+  var s=p(r.id),per=r.per||0;
+  if(r.variants){var vi=s.v||0;per=r.variants[vi]?r.variants[vi].per:0;}
+  if(!per)return '';
+  var unit=r.mode==='times'?'次':r.unit;
+  var need=Math.max(0,Math.ceil((cap-other)/per-1e-9));
+  var ownMax=r.max/per;
+  if(need===0)return '<div class="needline">其他项目前得分已顶到本层上限，本项继续增加不会再提高本层总分。</div>';
+  if(need>ownMax+1e-9)return '<div class="needline">按其他项当前得分，本项即使做满 '+fmt(ownMax)+' '+unit+'，仍差 '+fmt(cap-other-r.max)+' 分到本层上限，需要补其他项。</div>';
+  return '<div class="needline">按其他项当前得分，本项累计 <b>'+need+' '+unit+'</b>可到'+r.tier+'上限；其他项有变化时要重新计算。</div>';
+}
+
+function awardsHtml(r,s){
+  var h='<div class="awards">';
+  if(r.special){
+    h+='<button class="tgl'+(s.major?' on':'')+'" data-act="awardMajor">'+(s.major?'已认定重大赛事：24 分':'重大赛事全国性重大奖项（经教务处认定计 24）')+'</button>';
+    if(s.major)h+='<div class="okbox">重大赛事认定后，本节直接记满分 24，不与下方普通奖项累加。</div>';
+  }
+  if(s.legacy){
+    h+='<div class="warnbox">旧版粗估 '+fmt(s.legacy)+' 分仍在计入。请添加真实奖项后清除旧估分。 <button class="mini" data-act="clearLegacy">清除旧估分</button></div>';
+  }
+  if(!s.major){
+    var arr=s.awards||[];
+    arr.forEach(function(a,i){
+      var ri=a.r||0,ci=a.c||0,row=r.rows[ri]||r.rows[0],n=a.n==null?1:Math.max(0,num(a.n));
+      var one=row.v[ci]*(a.half?0.5:1);
+      h+='<div class="award"><div class="ar">';
+      h+='<select class="sel" data-act="awardRow" data-ai="'+i+'">';
+      r.rows.forEach(function(x,j){h+='<option value="'+j+'"'+(j===ri?' selected':'')+'>'+esc(x.l)+'</option>';});
+      h+='</select><select class="sel" data-act="awardCol" data-ai="'+i+'">';
+      r.cols.forEach(function(x,j){h+='<option value="'+j+'"'+(j===ci?' selected':'')+'>'+esc(x)+'</option>';});
+      h+='</select></div><div class="ar">';
+      h+='<input class="num" type="number" min="0" step="1" value="'+n+'" data-act="awardCount" data-ai="'+i+'" aria-label="获奖次数"><span style="font-size:12px;color:var(--muted)">项</span>';
+      h+='<label class="half"><input type="checkbox" data-act="awardHalf" data-ai="'+i+'"'+(a.half?' checked':'')+'>集体减半</label>';
+      h+='<button class="mini" data-act="awardDel" data-ai="'+i+'">删除</button>';
+      h+='<span class="sum">每项 '+fmt(one)+' 分 · 小计 '+fmt(one*n)+'</span>';
+      h+='</div></div>';
+    });
+    h+='<button class="btn sec" data-act="awardAdd">+ 添加一个奖项</button>';
+    h+='<div style="font-size:12px;color:var(--muted);line-height:1.65;margin-top:8px">同一作品只添加最高一级奖项；不同作品可分别添加。普通奖项合计后按 '+r.max+' 分封顶。</div>';
+  }
+  return h+'</div>';
+}
+
+function itemHtml(r){
+  var s=p(r.id),sc=scoreOf(r),mx=maxOf(r);
+  var h='<div class="card item" data-rid="'+r.id+'">';
+  h+='<div class="ih"><div class="in">'+esc(r.name)+'</div>';
+  if(r.mode==='pick'){
+    h+='<div class="ip" style="font-size:13px;color:'+(sc<0?'var(--bad)':'var(--muted)')+'">'+
+       (sc<0?'−'+fmt(Math.abs(sc))+' 分':'未扣分')+'</div>';
+  }else{
+    var full=(mx>0&&sc>=mx);
+    h+='<div class="ip" style="color:'+(full?'var(--ok)':'var(--ink)')+'">'+fmt(sc)+
+       (mx>0?'<small> / '+fmt(mx)+'</small>':'')+'</div>';
+  }
+  h+='</div>';
+
+  if(r.mode==='times'){
+    var perTxt=r.variants?'每次 '+r.variants[s.v||0].per+' 分':'每次 '+r.per+' 分';
+    h+='<div class="ictl">';
+    h+='<div class="step"><button data-act="minus">−</button><span class="n">'+(s.n||0)+' 次</span><button data-act="plus">+</button></div>';
+    if(r.variants){
+      h+='<select class="sel" data-act="variant">';
+      r.variants.forEach(function(v,i){
+        h+='<option value="'+i+'"'+((s.v||0)===i?' selected':'')+'>'+esc(v.l)+'</option>';
+      });
+      h+='</select>';
+    }
+    h+='<span style="font-size:12px;color:var(--muted)">'+perTxt+'，本项上限 '+r.max+' 分</span>';
+    h+='</div>';
+  }
+  else if(r.mode==='grade'||r.mode==='pick'){
+    var arr=r.mode==='grade'?r.grades:r.levels;
+    h+='<div class="ictl"><select class="sel" data-act="grade" style="flex:1">';
+    h+='<option value="-1"'+(s.g==null?' selected':'')+'>未完成 / 未评上</option>';
+    arr.forEach(function(g,i){
+      h+='<option value="'+i+'"'+(s.g===i?' selected':'')+'>'+esc(g.l)+'</option>';
+    });
+    h+='</select></div>';
+  }
+  else if(r.mode==='fixed'){
+    h+='<div class="ictl"><button class="tgl'+(s.done?' on':'')+'" data-act="toggle">'+
+       (s.done?'已完成':'标记完成（+'+r.max+'）')+'</button></div>';
+  }
+  else if(r.mode==='awards'){
+    h+=awardsHtml(r,s);
+  }
+  else if(r.mode==='hours'){
+    h+='<div class="ictl"><input class="num" type="number" step="0.5" min="0" data-act="hours" value="'+
+       (s.h||'')+'" placeholder="0"><span style="font-size:12.5px;color:var(--muted)">'+
+       r.unit+' × '+r.per+' 分，满 '+fmt(r.max/r.per)+' '+r.unit+'</span></div>';
+  }
+  else if(r.mode==='threshold'){
+    var ok=(s.h||0)>=r.need;
+    h+='<div class="ictl"><input class="num" type="number" step="0.5" min="0" data-act="hours" value="'+
+       (s.h||'')+'" placeholder="0"><span style="font-size:12.5px;color:var(--muted)">/ '+r.need+' '+r.unit+'</span></div>';
+    h+=ok?'<div class="okbox">已达标，计 '+r.max+' 分</div>'
+        :'<div class="warnbox">不足 '+r.need+' '+r.unit+'，这一项计 0 分（不是按比例给）</div>';
+  }
+  else if(r.mode==='deduct'){
+    h+='<div class="ictl">';
+    h+='<div class="step"><button data-act="minus">−</button><span class="n">'+(s.k||0)+' '+r.unit+'</span><button data-act="plus">+</button></div>';
+    h+='<span style="font-size:12px;color:var(--muted)">每次扣 '+r.perDeduct+' 分，满分 '+(r.base||0)+'</span>';
+    h+='</div>';
+  }
+
+  h+=completionGuide(r);
+  if(r.tip||r.g2){
+    h+='<details class="tip"><summary>学长怎么说</summary>';
+    if(r.tip)h+='<p>'+esc(r.tip)+'</p>';
+    if(r.g2)h+='<p class="g2"><b>第二份攻略 · 经验补充</b><br>'+esc(r.g2)+'</p>';
+    h+='</details>';
+  }
+  h+='</div>';
+  return h;
+}
+
+function bindItems(root){
+  root.querySelectorAll('.item').forEach(function(box){
+    var rid=box.getAttribute('data-rid'),r=ruleById(rid);
+    box.querySelectorAll('[data-act]').forEach(function(el){
+      var act=el.getAttribute('data-act');
+      if(act==='plus'||act==='minus'){
+        el.onclick=function(){
+          var s=p(rid);
+          if(r.mode==='times'){
+            var n=(s.n||0)+(act==='plus'?1:-1);
+            s.n=Math.max(0,n);
+            if(act==='plus')addLog(r,'第 '+s.n+' 次');
+          }else if(r.mode==='deduct'){
+            var k=(s.k||0)+(act==='plus'?1:-1);
+            s.k=Math.max(0,k);
+            if(act==='plus')addLog(r,'记一次'+r.unit);
+          }
+          persist();openDom(curDom);
+        };
+      }else if(act==='grade'){
+        el.onchange=function(){
+          var s=p(rid);
+          s.g=parseInt(el.value,10);
+          if(s.g<0)s.g=null;
+          addLog(r,s.g==null?'标记未完成':(r.mode==='grade'?r.grades[s.g].l:r.levels[s.g].l));
+          persist();openDom(curDom);
+        };
+      }else if(act==='variant'){
+        el.onchange=function(){
+          p(rid).v=parseInt(el.value,10)||0;
+          persist();openDom(curDom);
+        };
+      }else if(act==='toggle'){
+        el.onclick=function(){
+          var s=p(rid);s.done=!s.done;
+          if(s.done)addLog(r,'标记完成');
+          persist();openDom(curDom);
+        };
+      }else if(act==='awardAdd'){
+        el.onclick=function(){
+          var s=p(rid);if(!s.awards)s.awards=[];
+          s.awards.push({r:0,c:0,n:1,half:false});
+          addLog(r,'添加一个奖项');persist();openDom(curDom);
+        };
+      }else if(act==='awardMajor'){
+        el.onclick=function(){
+          var s=p(rid);s.major=!s.major;
+          addLog(r,s.major?'重大赛事认定 24 分':'取消重大赛事认定');persist();openDom(curDom);
+        };
+      }else if(act==='clearLegacy'){
+        el.onclick=function(){p(rid).legacy=0;addLog(r,'清除旧版粗估分');persist();openDom(curDom);};
+      }else if(act.indexOf('award')===0){
+        var ai=parseInt(el.getAttribute('data-ai'),10);
+        if(act==='awardDel'){
+          el.onclick=function(){
+            var s=p(rid);if(!s.awards)return;
+            s.awards.splice(ai,1);addLog(r,'删除一个奖项');persist();openDom(curDom);
+          };
+        }else{
+          el.onchange=function(){
+            var s=p(rid);if(!s.awards||!s.awards[ai])return;
+            var a=s.awards[ai];
+            if(act==='awardRow')a.r=parseInt(el.value,10)||0;
+            if(act==='awardCol')a.c=parseInt(el.value,10)||0;
+            if(act==='awardCount')a.n=Math.max(0,num(el.value));
+            if(act==='awardHalf')a.half=!!el.checked;
+            addLog(r,'更新奖项明细');persist();openDom(curDom);
+          };
+        }
+      }else if(act==='hours'){
+        var t=null;
+        var fire=function(){
+          clearTimeout(t);
+          t=setTimeout(function(){
+            var s=p(rid);s.h=num(el.value);
+            addLog(r,'记录 '+fmt(s.h)+' '+(r.unit||''));
+            persist();openDom(curDom);
+          },700);
+        };
+        el.oninput=fire;
+        el.onchange=fire;
+      }
+    });
+  });
+}
+
+function addLog(r,detail){
+  state.logs.unshift({
+    id:uid(),t:nowStr(),rid:r.id,name:r.name,dom:r.dom,tier:r.tier,
+    score:scoreOf(r),detail:detail||'',imgs:[]
+  });
+  if(state.logs.length>400)state.logs.length=400;
+}
+
+/* ================= 待办 ================= */
+function renderTodo(){
+  var open='',done='',n=0;
+  var list=state.todos.slice().sort(function(a,b){
+    if(!!a.done!==!!b.done)return a.done?1:-1;
+    return (a.due||'9999').localeCompare(b.due||'9999');
+  });
+  list.forEach(function(t){
+    var d=dueTxt(t.due);
+    if(t.done){
+      done+='<div class="card todo done"><div><div class="t1">'+esc(t.title)+'</div>'+
+        '<div class="t2">'+esc(domLabel(t.dom))+(t.points?' · 约 '+t.points+' 分':'')+'</div></div>'+
+        '<div class="acts"><button class="mini" data-undone="'+t.id+'">撤销</button></div></div>';
+    }else{
+      n++;
+      open+='<div class="card todo"><div><div class="t1">'+esc(t.title)+'</div>'+
+        '<div class="t2">'+esc(domLabel(t.dom))+(t.points?' · 约 '+t.points+' 分':'')+
+        (d?'<span class="due '+d.cls+'">'+d.txt+'</span>':'')+'</div></div>'+
+        '<div class="acts"><button class="mini" data-done="'+t.id+'">完成</button>'+
+        '<button class="mini" data-del="'+t.id+'">删</button></div></div>';
+    }
+  });
+  var h='';
+  h+='<div class="card">';
+  h+='<label class="fl" style="margin-top:0">活动名称</label>';
+  h+='<input type="text" id="tTitle" placeholder="例：院运动会志愿者招募">';
+  h+='<div class="row2" style="margin-top:12px"><div><label class="fl" style="margin-top:0">截止日</label>'+
+     '<input type="date" id="tDue"></div><div><label class="fl" style="margin-top:0">预估分</label>'+
+     '<input type="text" id="tPts" inputmode="decimal" placeholder="0"></div></div>';
+  h+='<label class="fl">所属育</label><select class="sel" id="tDom" style="width:100%">';
+  DOMS.forEach(function(d){h+='<option value="'+d.k+'">'+d.name+'</option>';});
+  h+='</select>';
+  h+='<button class="btn" id="btnAddTodo">加入待办</button>';
+  h+='</div>';
+  h+='<h2 class="sec">进行中（'+n+'）</h2>';
+  h+=open||'<div class="empty">没有待办。<br>看到活动通知就先丢进来，别管去不去。</div>';
+  if(done){
+    h+='<h2 class="sec">已完成</h2>'+done;
+  }
+  var v=document.getElementById('v-todo');
+  v.innerHTML=h;
+  document.getElementById('btnAddTodo').onclick=function(){
+    var t=document.getElementById('tTitle').value.trim();
+    if(!t){toast('先填活动名称');return;}
+    state.todos.push({id:uid(),title:t,due:document.getElementById('tDue').value,
+      points:document.getElementById('tPts').value,dom:document.getElementById('tDom').value,done:false});
+    persist();renderTodo();toast('已加入待办');
+  };
+  v.querySelectorAll('[data-done]').forEach(function(b){
+    b.onclick=function(){
+      var id=b.getAttribute('data-done');
+      state.todos.forEach(function(t){if(t.id===id)t.done=true;});
+      persist();renderTodo();
+    };
+  });
+  v.querySelectorAll('[data-undone]').forEach(function(b){
+    b.onclick=function(){
+      var id=b.getAttribute('data-undone');
+      state.todos.forEach(function(t){if(t.id===id)t.done=false;});
+      persist();renderTodo();
+    };
+  });
+  v.querySelectorAll('[data-del]').forEach(function(b){
+    b.onclick=function(){
+      var id=b.getAttribute('data-del');
+      state.todos=state.todos.filter(function(t){return t.id!==id;});
+      persist();renderTodo();
+    };
+  });
+  var bd=document.getElementById('bdg');
+  if(n>0){bd.textContent=n;bd.style.display='block';}else{bd.style.display='none';}
+}
+
+function dueTxt(due){
+  if(!due)return null;
+  var t=new Date(due+'T23:59:59'),now=new Date();
+  var ms=t-now,days=Math.ceil(ms/86400000);
+  if(ms<0){
+    var over=Math.ceil(-ms/86400000);
+    return {txt:'已逾期 '+over+' 天',cls:'late'};
+  }
+  if(days<=1)return {txt:'今天截止',cls:'now'};
+  if(days<=3)return {txt:'还剩 '+days+' 天',cls:'now'};
+  return {txt:'还剩 '+days+' 天',cls:''};
+}
+
+/* ================= 明细 ================= */
+var curLogId=null;
+function renderLog(){
+  var h='';
+  if(!state.logs.length){
+    h='<div class="empty">还没有操作记录。<br>去某一育里点「+ 次」或选等级，这里会出现流水。</div>';
+  }else{
+    var cur='';
+    state.logs.forEach(function(l){
+      var day=(l.t||'').slice(0,10);
+      if(day!==cur){cur=day;h+='<div class="day">'+day+'</div>';}
+      var neg=l.score<0;
+      var imgs='';
+      (l.imgs||[]).forEach(function(id){
+        var d=imgLoad(id);
+        if(d)imgs+='<div class="thumb" data-zoom="'+id+'"><img src="'+d+'" alt=""></div>';
+      });
+      h+='<div class="card log">';
+      h+='<div style="flex:1"><div class="lt">'+esc(l.name)+'</div>';
+      h+='<div class="ld">'+esc(domLabel(l.dom))+' · '+esc(l.tier)+(l.detail?' · '+esc(l.detail):'')+
+         (l.t?' · '+l.t.slice(11):'')+'</div>';
+      if(imgs)h+='<div class="thumbs">'+imgs+'</div>';
+      h+='<button class="mini" data-addimg="'+l.id+'" style="margin-top:8px">'+
+         ((l.imgs&&l.imgs.length)?'再加一张':'+ 凭证照片')+'</button>';
+      h+='</div>';
+      if(l.score!==0){
+        h+='<div class="lv" style="color:'+(neg?'var(--bad)':'var(--muted)')+';font-size:13px">'+
+           '→ '+fmt(l.score)+' 分</div>';
+      }else{
+        h+='<div class="lv m">→ 0</div>';
+      }
+      h+='</div>';
+    });
+  }
+  h+='<div style="font-size:12px;color:var(--muted);line-height:1.7;padding:8px 2px">'+
+     '每条显示的是"这一步之后该项的当前得分"，不是增量。凭证照片只存在这台设备上。'+
+     '导出备份时照片一起导出。</div>';
+  var v=document.getElementById('v-log');
+  v.innerHTML=h;
+  v.querySelectorAll('[data-addimg]').forEach(function(b){
+    b.onclick=function(){curLogId=b.getAttribute('data-addimg');document.getElementById('gImg').click();};
+  });
+  v.querySelectorAll('[data-zoom]').forEach(function(t){
+    t.onclick=function(){
+      var d=imgLoad(t.getAttribute('data-zoom'));
+      if(!d)return;
+      document.getElementById('zoomImg').src=d;
+      document.getElementById('zoom').classList.add('on');
+    };
+  });
+}
+
+/* ================= 设置 ================= */
+function renderSet(){
+  var c=compute();
+  var h='';
+  h+='<h2 class="sec">目标</h2><div class="card">';
+  h+='<label class="fl" style="margin-top:0">总分目标</label>';
+  h+='<input type="text" id="sTarget" inputmode="numeric" value="'+state.target+'">';
+  h+='<div style="font-size:12.5px;color:var(--muted);margin-top:8px;line-height:1.65">'+
+     '官方五育满分为 600（道德与思想素质 180 + 学术与科技创新 120 + 体育与身心健康 100 + 美学与人文素养 100 + 劳动与社会实践 100），基础 480、拓展 120。'+
+     '如学院另有目标要求，可改这里。</div>';
+  h+='<button class="btn sec" id="btnSaveTarget">保存目标</button>';
+  h+='</div>';
+
+  h+='<h2 class="sec">各育上限</h2><div class="card">';
+  DOMS.forEach(function(d){
+    var x=c.doms[d.k];
+    h+='<div class="kv"><span>'+d.name+'</span><b>基础 '+d.baseCap+' ／ 拓展 '+d.extCap+
+       '　<span style="color:var(--muted)">当前 '+fmt(x.score)+'</span></b></div>';
+  });
+  h+='<div style="font-size:12.5px;color:var(--muted);margin-top:10px;line-height:1.7">'+
+     '上限依据学校官方办法：每育拓展占 20%，学术与科技创新基础上限为 96。比赛分值按官方表格分级别、奖级计算。学校细则如有更新，以辅导员通知为准。</div>';
+  h+='</div>';
+
+  h+='<h2 class="sec">数据</h2><div class="card">';
+  var imgN=0;
+  state.logs.forEach(function(l){imgN+=(l.imgs||[]).length;});
+  h+='<div class="kv"><span>操作记录</span><b>'+state.logs.length+' 条</b></div>';
+  h+='<div class="kv"><span>待办</span><b>'+state.todos.length+' 项</b></div>';
+  h+='<div class="kv"><span>凭证照片</span><b>'+imgN+' 张 · '+(imgBytes()/1024/1024).toFixed(1)+' MB</b></div>';
+  h+='<button class="btn sec" id="btnCopyProg2">复制进度给助手（判断通知用）</button>';
+  h+='<button class="btn sec" id="btnExport">导出备份（JSON，含照片）</button>';
+  h+='<button class="btn sec" id="btnImport">从备份恢复</button>';
+  h+='<input type="file" id="fImport" accept=".json,application/json" hidden>';
+  h+='<button class="btn danger" id="btnWipe">清空全部数据</button>';
+  h+='<div style="font-size:12.5px;color:var(--muted);margin-top:12px;line-height:1.7">'+
+     '数据只存在这台设备的浏览器里，不上传任何服务器。换设备或清理浏览器数据前，务必先导出备份。</div>';
+  h+='</div>';
+
+  h+='<h2 class="sec">第二份攻略补充 <span style="color:#6d3fa3">（经验，非官方）</span></h2>';
+  h+='<div class="g2section">';
+  h+='<p><b>三个获取渠道：</b>①学院、学生会、社团公众号，以及导员、班委转发的通知；②企业微信教务处平台的创新学分活动报名界面；③班级自主举办活动。平台报名后无故缺勤累计 3 次，攻略称本学期会永久取消报名资格，需以平台最新提示为准。</p>';
+  h+='<p><b>四种凭证：</b>学期初导员发的活动名单 Excel 截图；活动群内发布的参加名单；本人与讲座 PPT 标题、展览标识等真实同框照片；班级活动经导员审核盖章的表格。</p>';
+  h+='<p><b>班级自办活动：</b>先问导员合规范围→主题和文案报批→申请教室→活动满 45 分钟→留存开场（带时钟和全员）、过程、结束（带时钟和全员）照片→填表审核盖章→转 PDF 存档并发给参加同学。必须真实举办，不能把同一场拆成多次。</p>';
+  h+='<p><b>公众号清单（29 个）：</b>北化信息 ERs、北京化工大学青年志愿者、北京化工大学、化大心协、北京化工大学就业中心、BUCT 化 young 年华、北化化工、北化文法之声、青春北化、学在材院、数说理想、北化资助、北化生物圈、北京化工大学招生办、北化国防教育、北京化工大学宏德书院、北化学生网络中心、BUCT 信研会、北京化工大学学生社团联合会、北化心理、北化艺术与设计、北京化工大学学生会、化说校史、北化材院学生会、BUCT 工训竞赛社、北化合唱团、化大辩论、北化排球、北化雷锋青年。</p>';
+  h+='<p><b>底线：</b>第二份攻略明确“严禁任何形式造假”，最终能否填报成功以辅导员审核认定为准，不要拿攻略和导员争辩。</p>';
+  h+='<p><b>原文提到的外部参考：</b><a href="https://b23.tv/hcsn2WF" target="_blank" rel="noopener" style="color:#5b2c91">B 站现有第二课堂管理工具演示</a>；<a href="https://app-cvc8r7d6khkx.appmiaoda.com/" target="_blank" rel="noopener" style="color:#5b2c91">美育/体育/学术竞赛奖项明细</a>。外部页面仅作参考，分值仍以官方办法及认定结果为准。</p>';
+  h+='</div>';
+
+  h+='<h2 class="sec">规则说明</h2><div class="card">';
+  h+='<div style="font-size:13.5px;line-height:1.8;color:#3f4652">';
+  h+='<p style="margin:0 0 10px"><b>这套规则怎么读：</b>五育各自分「基础评定」和「拓展评定」，两层独立封顶。基础评定里"各项之和 > 上限"是常态，所以永远有可丢的分；拓展评定靠竞赛获奖、任职、发文章，是拉开差距的地方。</p>';
+  h+='<p style="margin:0 0 10px"><b>三种容易踩的坑：</b>一是门槛型（志愿/劳育时长不足 10 小时直接计 0，不是按比例）；二是单类封顶后多刷无效；三是"只按最高项计"（荣誉类同一项不能叠加）。</p>';
+  h+='<p style="margin:0"><b>信息来源：</b>分值与上限取自学校《本科生第二课堂成绩评定实施办法（试行）》；灰色经验来自《BUCT 二课经验分享》，紫色经验来自《第二课堂攻略》（maple，2026-10-15）。后两份均为学生整理，不等于官方认定。</p>';
+  h+='</div></div>';
+  document.getElementById('v-set').innerHTML=h;
+
+  document.getElementById('btnSaveTarget').onclick=function(){
+    state.target=num(document.getElementById('sTarget').value)||600;
+    persist();renderSet();toast('已保存');
+  };
+  document.getElementById('btnCopyProg2').onclick=function(){copyProgress();};
+  document.getElementById('btnExport').onclick=function(){
+    var pack=JSON.parse(JSON.stringify(state));
+    pack.imgBlobs={};
+    var n=0;
+    state.logs.forEach(function(l){
+      (l.imgs||[]).forEach(function(id){
+        var d=imgLoad(id);
+        if(d){pack.imgBlobs[id]=d;n++;}
+      });
+    });
+    var blob=new Blob([JSON.stringify(pack)],{type:'application/json'});
+    var a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);
+    a.download='二课备份-'+todayStr()+'.json';
+    a.click();
+    toast('已导出，含 '+n+' 张凭证');
+  };
+  document.getElementById('btnImport').onclick=function(){
+    document.getElementById('fImport').click();
+  };
+  document.getElementById('fImport').onchange=function(e){
+    var f=e.target.files[0];if(!f)return;
+    var fr=new FileReader();
+    fr.onload=function(){
+      try{
+        var o=JSON.parse(fr.result);
+        if(o&&o.prog){
+          if(o.imgBlobs){
+            Object.keys(o.imgBlobs).forEach(function(k){imgSave(k,o.imgBlobs[k]);});
+            delete o.imgBlobs;
+          }
+          state=o;persist();renderAll();toast('已恢复');
+        }
+        else toast('文件格式不对');
+      }catch(err){toast('读取失败');}
+    };
+    fr.readAsText(f);
+  };
+  document.getElementById('btnWipe').onclick=function(){
+    if(confirm('确定清空所有记录？这个操作不可恢复。')) {
+      state={prog:{},todos:[],logs:[],target:600};
+      persist();renderAll();toast('已清空');
+    }
+  };
+}
+
+/* ================= 视图切换 ================= */
+function showView(k){
+  document.querySelectorAll('.view').forEach(function(v){v.classList.remove('on');});
+  var el=document.getElementById('v-'+k);
+  if(el)el.classList.add('on');
+  document.querySelectorAll('nav.tabs button').forEach(function(b){
+    b.setAttribute('aria-current',b.getAttribute('data-go')===k?'true':'false');
+  });
+  document.getElementById('ttl').textContent=(k==='dom'&&curDom)?domLabel(curDom):(k==='home'?'二课作战地图':
+    k==='todo'?'待办':k==='log'?'明细':k==='set'?'设置':'二课作战地图');
+  window.scrollTo(0,0);
+  if(k==='home')renderHome();
+  if(k==='todo')renderTodo();
+  if(k==='log')renderLog();
+  if(k==='set')renderSet();
+}
+
+function renderAll(){renderHome();renderTodo();renderLog();renderSet();}
+function persist(){saveState(state);}
+
+/* ================= 其它 ================= */
+var toastT=null;
+function toast(msg){
+  var el=document.getElementById('toast');
+  el.textContent=msg;el.classList.add('on');
+  clearTimeout(toastT);
+  toastT=setTimeout(function(){el.classList.remove('on');},1600);
+}
+
+document.querySelectorAll('nav.tabs button').forEach(function(b){
+  b.onclick=function(){showView(b.getAttribute('data-go'));};
+});
+document.getElementById('btnHelp').onclick=function(){showView('set');};
+
+/* 凭证照片 */
+document.getElementById('zoom').onclick=function(){
+  document.getElementById('zoom').classList.remove('on');
+  document.getElementById('zoomImg').src='';
+};
+document.getElementById('gImg').onchange=function(e){
+  var f=e.target.files&&e.target.files[0];
+  if(!f||!curLogId){e.target.value='';return;}
+  var lid=curLogId;
+  compressImg(f,function(dataURL){
+    if(!dataURL){toast('这张图读不出来，换一张试试');return;}
+    var id=uid();
+    if(!imgSave(id,dataURL)){
+      toast('存储空间满了，先导出备份再清理旧照片');
+      return;
+    }
+    var lg=null;
+    state.logs.forEach(function(x){if(x.id===lid)lg=x;});
+    if(lg){
+      if(!lg.imgs)lg.imgs=[];
+      lg.imgs.push(id);
+      persist();
+      renderLog();
+      toast('凭证已存，'+(imgBytes()/1024/1024).toFixed(1)+' MB / 约 5 MB');
+    }
+  });
+  e.target.value='';
+};
+
+/* 启动与旧版数据迁移：保留记录，旧竞赛粗估分单独标记，不伪装成具体奖项。 */
+var boot=loadState(),migrated=false;
+if(boot&&boot.prog){
+  state=boot;
+  if(!state.todos)state.todos=[];
+  if(!state.logs)state.logs=[];
+  if(state.target===613){state.target=600;migrated=true;}
+  ['z5','t5','m4'].forEach(function(id){
+    var s=state.prog[id];
+    if(!s||s.g==null||s.awards||s.legacy||s.major)return;
+    if(id==='z5'&&s.g===0)s.major=true;
+    else if(s.g===0||(id==='z5'&&s.g===1))s.legacy=20;
+    delete s.g;migrated=true;
+  });
+}
+if(!state.target)state.target=600;
+if(migrated)persist();
+renderAll();
+var startView='home';
+try{
+  var qv=new URLSearchParams(location.search).get('view');
+  if(qv==='todo'||qv==='log'||qv==='set'||qv==='home')startView=qv;
+}catch(e){}
+showView(startView);
+
+/* 接收助手生成的待办链接：?todo=名称&due=2026-11-26&dom=德育&pts=10 */
+try{
+  var qp=new URLSearchParams(location.search);
+  var qt=qp.get('todo');
+  if(qt){
+    showView('todo');
+    var elT=document.getElementById('tTitle');
+    if(elT){
+      elT.value=qt.slice(0,120);
+      var vd=qp.get('due');
+      if(vd&&/^\d{4}-\d{2}-\d{2}$/.test(vd))document.getElementById('tDue').value=vd;
+      var vp=qp.get('pts');
+      if(vp)document.getElementById('tPts').value=String(vp).replace(/[^\d.]/g,'').slice(0,6);
+      var vdm=qp.get('dom'),sel=document.getElementById('tDom');
+      if(vdm&&sel){
+        for(var oi=0;oi<sel.options.length;oi++){
+          var op=sel.options[oi];
+          if(op.value===vdm||op.textContent===vdm||op.textContent.indexOf(vdm)>=0||vdm.indexOf(op.value)>=0){sel.selectedIndex=oi;break;}
+        }
+      }
+      setTimeout(function(){toast('已预填，核对后点「加入待办」');},500);
+    }
+  }
+}catch(e){}
+
+/* ================= 安装为手机 App ================= */
+var deferredInstall=null;
+var btnInstall=document.getElementById('btnInstall');
+var installMask=document.getElementById('installMask');
+var installBody=document.getElementById('installBody');
+var installGo=document.getElementById('installGo');
+var standalone=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+var isiOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||
+  (navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+var isAndroid=/Android/i.test(navigator.userAgent);
+
+function showInstall(){
+  if(standalone)return;
+  installBody.innerHTML=isiOS
+    ? '<p>iPhone / iPad 需要用 Safari 打开本页，再添加到主屏幕：</p><ol><li>点浏览器底部的「分享」按钮</li><li>向下找到「添加到主屏幕」</li><li>确认名称后点「添加」</li></ol><p style="font-size:12.5px;color:#6b7280">装好后从桌面图标打开，没有地址栏，数据仍保存在本机。</p>'
+    : (deferredInstall
+      ? '<p>安装后可从桌面直接打开，显示为独立窗口，没有浏览器地址栏。</p><p style="font-size:12.5px;color:#6b7280">记录和照片仍只保存在这台设备上。换设备前请先在设置里导出备份。</p>'
+      : '<p>当前浏览器没有提供一键安装。可以打开浏览器菜单，选择「安装应用」或「添加到主屏幕」。</p><p style="font-size:12.5px;color:#6b7280">安卓通常用 Chrome / Edge；iPhone 必须用 Safari。</p>');
+  installGo.hidden=!deferredInstall;
+  installMask.classList.add('on');
+}
+if(!standalone&&(isiOS||isAndroid)){btnInstall.hidden=false;}
+window.addEventListener('beforeinstallprompt',function(e){
+  e.preventDefault();deferredInstall=e;
+  if(!standalone)btnInstall.hidden=false;
+});
+window.addEventListener('appinstalled',function(){
+  deferredInstall=null;btnInstall.hidden=true;
+  installMask.classList.remove('on');toast('已安装到桌面');
+});
+btnInstall.onclick=showInstall;
+document.getElementById('installClose').onclick=function(){installMask.classList.remove('on');};
+installMask.onclick=function(e){if(e.target===installMask)installMask.classList.remove('on');};
+installGo.onclick=function(){
+  if(!deferredInstall)return;
+  deferredInstall.prompt();
+  deferredInstall.userChoice.then(function(){deferredInstall=null;installMask.classList.remove('on');});
+};
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
+  navigator.serviceWorker.register('./sw.js', {updateViaCache:'none'}).catch(function(){});
+}
+})();
+</script>
+</body>
+</html>

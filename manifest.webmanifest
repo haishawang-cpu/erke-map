@@ -1,0 +1,23 @@
+{
+  "name": "二课作战地图",
+  "short_name": "二课地图",
+  "description": "记录第二课堂分数、待办和凭证的私人账本",
+  "lang": "zh-CN",
+  "id": "./",
+  "start_url": "./?view=home&source=pwa",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait-primary",
+  "background_color": "#f4f5f7",
+  "theme_color": "#2f6fed",
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ],
+  "shortcuts": [
+    {"name": "总览", "short_name": "总览", "url": "./?view=home", "icons": [{"src": "icons/icon-192.png", "sizes": "192x192"}]},
+    {"name": "待办", "short_name": "待办", "url": "./?view=todo", "icons": [{"src": "icons/icon-192.png", "sizes": "192x192"}]}
+  ]
+}
